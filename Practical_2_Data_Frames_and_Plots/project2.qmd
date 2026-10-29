@@ -1,0 +1,18 @@
+---
+title: "worked_example_practical_1"
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+```{r}
+library(gt)
+library(tidyverse)
+library(maps)
+
+breeding_site_locations<-read_csv("data/breeding_site_locations.csv")
+
+gt(breeding_site_locations)
+```
