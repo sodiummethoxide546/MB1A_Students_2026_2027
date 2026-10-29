@@ -1,0 +1,9 @@
+---
+title: "Practical 1"
+format: html
+editor: visual
+---
+```{r}
+print(seq(by = 2, from = 1, to = 10))
+```
+
