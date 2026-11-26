@@ -1,0 +1,105 @@
+---
+title: "pollinators"
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(gt)
+set.seed(42)
+```
+
+```{r}
+insect_counts <- read_csv("data/insect_counts.csv")
+
+flower_counts <- read_csv("data/flower_counts.csv")
+
+site_metadata <- read_csv("data/site_metadata.csv")
+```
+
+```{r}
+glimpse(insect_counts)
+glimpse(flower_counts)
+glimpse(site_metadata)
+```
+
+```{r}
+n_distinct(insect_counts$x1km_square)
+```
+
+```{r}
+sum(insect_counts$n_observed)
+```
+
+```{r}
+species_totals <- insect_counts |>
+  group_by(species) |>
+  summarise(total = sum(n_observed)) |>
+  arrange(desc(total))
+
+head(species_totals)
+```
+
+```{r}
+ht_counts <- insect_counts |>
+  filter(species == "Halictus tumulorum")
+
+head(ht_counts)
+```
+
+```{r}
+ht_counts <- ht_counts |>
+  mutate(detected = n_observed > 0)
+
+head(ht_counts)
+```
+
+```{r}
+ht_df <- ht_counts |>
+  inner_join(site_metadata, by = "x1km_square")
+
+glimpse(ht_df)
+```
+
+```{r}
+dir.create("output", showWarnings = FALSE)
+
+write_csv(ht_df, "output/ht_df.csv")
+```
+
+```{r}
+ht_temp_df <- ht_df |>
+  select(x1km_square, detected, min_temp_coldest_month)
+
+gt(head(ht_temp_df))
+```
+
+```{r}
+ht_temp_summ <- ht_temp_df |>
+  group_by(detected) |>
+  summarise(
+    mean = mean(min_temp_coldest_month),
+    sd = sd(min_temp_coldest_month),
+    count = n()
+  )
+
+gt(ht_temp_summ)
+```
+
+```{r}
+present <- ht_temp_summ |>
+  filter(detected == TRUE)
+
+absent <- ht_temp_summ |>
+  filter(detected == FALSE)
+```
+
+```{r}
+ggplot(ht_df, aes(x = detected, y = min_temp_coldest_month)) +
+  geom_boxplot() +
+  labs(
+    x = "Bee detected",
+    y = "Minimum temperature (°C)",
+    title = "Bee detection and minimum temperature"
+  )
+```
